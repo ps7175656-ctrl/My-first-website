@@ -2,149 +2,416 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Digital Services</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naruto vs Gojo Anime Fight</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      text-align: center;
-    }
+body {
+  margin: 0;
+  background: #080b18;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
 
-    header {
-      background: #172554;
-      padding: 35px 15px;
-    }
+.game {
+  max-width: 700px;
+  margin: auto;
+  padding: 12px;
+}
 
-    header h1 {
-      color: #38bdf8;
-      font-size: 30px;
-    }
+h1 { color: #ffb703; }
 
-    header p {
-      color: #e2e8f0;
-    }
+.health-box {
+  display: flex;
+  gap: 12px;
+  margin: 15px 0;
+}
 
-    nav {
-      background: #0f172a;
-      padding: 15px;
-    }
+.player {
+  width: 50%;
+  font-weight: bold;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 10px;
-      display: inline-block;
-    }
+.bar {
+  height: 18px;
+  background: #333;
+  border: 2px solid white;
+  border-radius: 10px;
+  overflow: hidden;
+}
 
-    section {
-      padding: 30px 15px;
-    }
+.fill {
+  height: 100%;
+  width: 100%;
+  transition: width .2s;
+}
 
-    h2 {
-      color: #38bdf8;
-    }
+#narutoHealth { background: orange; }
+#gojoHealth { background: cyan; }
 
-    .services {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 15px;
-    }
+canvas {
+  width: 100%;
+  display: block;
+  background: #111827;
+  border: 3px solid #38bdf8;
+  border-radius: 12px;
+}
 
-    .card {
-      background: #1e293b;
-      padding: 20px;
-      border-radius: 12px;
-      width: 260px;
-    }
+#message {
+  color: #facc15;
+  font-weight: bold;
+  min-height: 28px;
+  margin: 12px;
+}
 
-    .card h3 {
-      color: #facc15;
-    }
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 
-    .contact-btn {
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      padding: 14px 25px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+button {
+  min-width: 95px;
+  min-height: 48px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
-    footer {
-      background: #0f172a;
-      padding: 20px;
-      color: #cbd5e1;
-    }
-  </style>
+button:active { background: #f97316; }
+#restart { background: #16a34a; }
+</style>
 </head>
 
 <body>
 
-  <header id="home">
-    <h1>My Digital Services</h1>
-    <p>Creative Thumbnails, Posters & Websites</p>
-  </header>
+<div class="game">
 
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#services">Services</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
+<h1>🔥 NARUTO VS GOJO 🔥</h1>
 
-  <section id="services">
-    <h2>My Services</h2>
-
-    <div class="services">
-      <div class="card">
-        <h3>YouTube Thumbnail Design</h3>
-        <p>Creative thumbnails for YouTube videos.</p>
-      </div>
-
-      <div class="card">
-        <h3>Poster Design</h3>
-        <p>Beautiful posters for different occasions.</p>
-      </div>
-
-      <div class="card">
-        <h3>Website Design</h3>
-        <p>Simple and modern website creation.</p>
-      </div>
+<div class="health-box">
+  <div class="player">
+    NARUTO
+    <div class="bar">
+      <div class="fill" id="narutoHealth"></div>
     </div>
-  </section>
+  </div>
 
-  <section id="about">
-    <h2>About Me</h2>
-    <p>Welcome to my digital services website!</p>
-    <p>I am learning design and website development.</p>
-  </section>
+  <div class="player">
+    GOJO
+    <div class="bar">
+      <div class="fill" id="gojoHealth"></div>
+    </div>
+  </div>
+</div>
 
-  <section id="contact">
-    <h2>Contact Me</h2>
-    <p>Thank you for visiting my website.</p>
+<canvas id="arena" width="600" height="320"></canvas>
 
-    <button class="contact-btn" onclick="alert('Thank you for visiting my website!')">
-      Contact Me
-    </button>
-  </section>
+<div id="message">Fight Start! Choose your attack.</div>
 
-  <footer>
-    <p>© 2026 My Digital Services</p>
-  </footer>
+<div class="controls">
+  <button id="punch">👊 Punch</button>
+  <button id="special">🔥 Rasengan</button>
+  <button id="defend">🛡️ Defend</button>
+</div>
+
+<br>
+<button id="restart">🔄 Restart Game</button>
+
+<p>Play as Naruto against Gojo!</p>
+
+</div>
+
+<script>
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+
+let narutoHP = 100;
+let gojoHP = 100;
+let gameOver = false;
+let defending = false;
+let busy = false;
+let attackEffect = "";
+let effectTime = 0;
+
+const message = document.getElementById("message");
+
+function updateHealth() {
+  document.getElementById("narutoHealth").style.width =
+    narutoHP + "%";
+
+  document.getElementById("gojoHealth").style.width =
+    gojoHP + "%";
+}
+
+// ANIME CHARACTER DESIGN
+function drawCharacter(x, y, color, hair, name, facing) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+
+  const isNaruto = name === "NARUTO";
+
+  // Glowing aura
+  ctx.shadowBlur = 25;
+  ctx.shadowColor = isNaruto ? "#ff8c00" : "#00bfff";
+  ctx.fillStyle = isNaruto
+    ? "rgba(255,140,0,0.18)"
+    : "rgba(0,191,255,0.18)";
+
+  ctx.beginPath();
+  ctx.ellipse(0, 90, 65, 110, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Legs
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(-20, 135, 17, 48);
+  ctx.fillRect(5, 135, 17, 48);
+
+  // Shoes
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(-24, 175, 25, 10);
+  ctx.fillRect(3, 175, 25, 10);
+
+  // Outfit
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-25, 65);
+  ctx.lineTo(25, 65);
+  ctx.lineTo(32, 145);
+  ctx.lineTo(-32, 145);
+  ctx.closePath();
+  ctx.fill();
+
+  // Outfit details
+  ctx.strokeStyle = isNaruto ? "#7c2d12" : "#64748b";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 70);
+  ctx.lineTo(0, 140);
+  ctx.stroke();
+
+  // Neck
+  ctx.fillStyle = "#e9a77d";
+  ctx.fillRect(-9, 55, 18, 18);
+
+  // Face
+  ctx.fillStyle = "#f2bd91";
+  ctx.beginPath();
+  ctx.ellipse(0, 35, 29, 35, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Anime hair
+  ctx.fillStyle = hair;
+  ctx.beginPath();
+  ctx.moveTo(-28, 25);
+  ctx.lineTo(-38, -8);
+  ctx.lineTo(-17, 5);
+  ctx.lineTo(-10, -20);
+  ctx.lineTo(4, 4);
+  ctx.lineTo(20, -18);
+  ctx.lineTo(23, 5);
+  ctx.lineTo(38, -5);
+  ctx.lineTo(27, 30);
+  ctx.closePath();
+  ctx.fill();
+
+  if (isNaruto) {
+    // Naruto eyes
+    ctx.fillStyle = "white";
+    ctx.fillRect(-17, 29, 13, 8);
+    ctx.fillRect(4, 29, 13, 8);
+
+    ctx.fillStyle = "#2563eb";
+    ctx.fillRect(-12, 31, 5, 5);
+    ctx.fillRect(8, 31, 5, 5);
+
+    // Whisker marks
+    ctx.strokeStyle = "#713f12";
+    ctx.lineWidth = 2;
+
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-24, 43 + i * 5);
+      ctx.lineTo(-14, 42 + i * 5);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(14, 42 + i * 5);
+      ctx.lineTo(24, 43 + i * 5);
+      ctx.stroke();
+    }
+
+    // Headband
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(-28, 15, 56, 10);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(-9, 15, 18, 10);
+
+    ctx.strokeStyle = "#475569";
+    ctx.strokeRect(-9, 15, 18, 10);
+
+  } else {
+    // Gojo blindfold
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(-29, 23, 58, 17);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(-18, 29, 7, 3);
+    ctx.fillRect(11, 29, 7, 3);
+  }
+
+  // Character name
+  ctx.fillStyle = "white";
+  ctx.font = "bold 15px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(name, 0, 210);
+
+  ctx.restore();
+}
+
+// GAME DRAWING
+function draw() {
+  ctx.clearRect(0, 0, 600, 320);
+
+  // Background
+  const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+  gradient.addColorStop(0, "#172554");
+  gradient.addColorStop(1, "#312e81");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 600, 320);
+
+  // Background light
+  ctx.fillStyle = "#4338ca";
+  ctx.beginPath();
+  ctx.arc(300, 100, 65, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ground
+  ctx.fillStyle = "#374151";
+  ctx.fillRect(0, 260, 600, 60);
+
+  // Characters
+  drawCharacter(150, 65, "#f97316", "#facc15", "NARUTO", 1);
+  drawCharacter(450, 65, "#1d4ed8", "#e5e7eb", "GOJO", -1);
+
+  // Attack effect
+  if (effectTime > 0) {
+    ctx.font = "bold 28px Arial";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#facc15";
+    ctx.fillText(attackEffect, 300, 230);
+    effectTime--;
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function finishCheck() {
+  narutoHP = Math.max(0, narutoHP);
+  gojoHP = Math.max(0, gojoHP);
+
+  updateHealth();
+
+  if (narutoHP <= 0) {
+    gameOver = true;
+    message.textContent = "💙 GOJO WINS!";
+  }
+
+  if (gojoHP <= 0) {
+    gameOver = true;
+    message.textContent = "🔥 NARUTO WINS!";
+  }
+}
+
+function gojoCounter() {
+  if (gameOver) return;
+
+  if (defending) {
+    message.textContent = "🛡️ Naruto blocked Gojo!";
+  } else {
+    narutoHP -= Math.floor(Math.random() * 9) + 5;
+    message.textContent = "💥 Gojo counter-attacked!";
+  }
+
+  defending = false;
+  busy = false;
+  finishCheck();
+}
+
+function attack(damage, effect, text) {
+  if (gameOver || busy) return;
+
+  busy = true;
+  attackEffect = effect;
+  effectTime = 30;
+
+  gojoHP -= damage;
+  message.textContent = text;
+
+  finishCheck();
+
+  if (gameOver) {
+    busy = false;
+    return;
+  }
+
+  setTimeout(gojoCounter, 700);
+}
+
+function defend() {
+  if (gameOver || busy) return;
+
+  busy = true;
+  defending = true;
+  attackEffect = "🛡️ DEFEND!";
+  effectTime = 20;
+
+  message.textContent = "Naruto is defending!";
+
+  setTimeout(gojoCounter, 700);
+}
+
+function restart() {
+  narutoHP = 100;
+  gojoHP = 100;
+  gameOver = false;
+  defending = false;
+  busy = false;
+  effectTime = 0;
+
+  message.textContent = "Fight Start! Choose your attack.";
+  updateHealth();
+}
+
+document.getElementById("punch").addEventListener("click", () => {
+  attack(10, "👊 PUNCH!", "Naruto used Punch!");
+});
+
+document.getElementById("special").addEventListener("click", () => {
+  attack(20, "🔥 RASENGAN!", "Naruto used RASENGAN!");
+});
+
+document.getElementById("defend").addEventListener("click", defend);
+document.getElementById("restart").addEventListener("click", restart);
+
+updateHealth();
+draw();
+</script>
 
 </body>
 </html>
-
-
