@@ -3,472 +3,329 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Naruto vs Gojo Battle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naruto vs Gojo - Anime Battle</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080b18;color:white;
- font-family:Arial;text-align:center
-}
-h1{color:#facc15;font-size:24px}
-.game{max-width:850px;margin:auto;padding:10px}
-.hud{display:flex;gap:12px;margin:12px 0}
-.player{flex:1;font-weight:bold}
-.bar{height:18px;background:#333;border:2px solid white;border-radius:12px;overflow:hidden}
-.fill{height:100%;width:100%;transition:width .15s}
-#nh{background:#f97316}
-#gh{background:#06b6d4}
-canvas{
- width:100%;display:block;border:2px solid #38bdf8;
- border-radius:12px;background:#111827;
- touch-action:none
-}
-#message{min-height:25px;color:#facc15;font-weight:bold}
-.controls{
- display:flex;justify-content:space-between;
- gap:8px;flex-wrap:wrap;margin-top:12px
-}
-.group{display:flex;gap:7px}
-button{
- min-width:55px;min-height:50px;padding:10px;
- border:0;border-radius:12px;background:#2563eb;
- color:white;font-weight:bold;font-size:15px;
- touch-action:none
-}
-button:active{background:#f97316}
-.special{background:#9333ea}
-#restart{background:#16a34a;margin-top:12px}
+body{margin:0;background:#080b20;color:white;font-family:Arial;text-align:center;overflow:hidden}
+h2{margin:8px;color:#ffd34d;text-shadow:0 0 12px orange}
+#game{width:100%;max-width:950px;height:auto;display:block;margin:auto;border:2px solid #536cff;background:#111}
+.hud{display:flex;justify-content:space-around;gap:8px;padding:8px}
+.bar{height:17px;width:38vw;max-width:350px;background:#333;border:2px solid white;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,#00ff77,#baff00)}
+.controls{display:flex;justify-content:space-between;align-items:center;padding:10px;max-width:950px;margin:auto}
+.group{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+button{background:#18285a;color:white;border:2px solid #55caff;border-radius:14px;padding:14px 12px;font-weight:bold;min-width:58px;box-shadow:0 0 10px #176dff}
+button:active{background:#a000ff;transform:scale(.94)}
+#message{color:#ffe45c;font-size:20px;font-weight:bold;height:25px}
 </style>
 </head>
 <body>
-<div class="game">
-<h1>🔥 NARUTO VS GOJO 🔵</h1>
-
+<h2>⚡ NARUTO VS GOJO ⚡</h2>
 <div class="hud">
- <div class="player">NARUTO
-  <div class="bar"><div class="fill" id="nh"></div></div>
- </div>
- <div class="player">GOJO
-  <div class="bar"><div class="fill" id="gh"></div></div>
- </div>
+<div>NARUTO<div class="bar"><div id="hp1" class="fill"></div></div></div>
+<div>GOJO<div class="bar"><div id="hp2" class="fill"></div></div></div>
 </div>
-
-<canvas id="game" width="800" height="420"></canvas>
-<div id="message">Fight! Move Naruto and attack Gojo.</div>
-
+<canvas id="game" width="900" height="440"></canvas>
+<div id="message">FIGHT!</div>
 <div class="controls">
- <div class="group">
-  <button id="left">◀</button>
-  <button id="right">▶</button>
-  <button id="jump">⬆ JUMP</button>
- </div>
- <div class="group">
-  <button id="punch">👊</button>
-  <button id="kick">🦵</button>
-  <button class="special" id="rasengan">🔥</button>
- </div>
+<div class="group">
+<button data-key="left">◀</button>
+<button data-key="right">▶</button>
+<button data-key="jump">JUMP</button>
 </div>
-<button id="restart">🔄 RESTART</button>
-<p>Move • Jump • Punch • Kick • Rasengan</p>
+<div class="group">
+<button data-key="punch">PUNCH</button>
+<button data-key="kick">KICK</button>
+<button data-key="special">RASENGAN</button>
 </div>
+</div>
+<button onclick="restart()">🔄 RESTART</button>
 
 <script>
-const canvas=document.getElementById("game");
-const c=canvas.getContext("2d");
-const msg=document.getElementById("message");
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+const keys={};
+let particles=[],shots=[],ended=false;
+let naruto,gojo;
 
-const keys={left:false,right:false};
-let particles=[];
-let projectiles=[];
-let over=false;
-let last=0;
-let time=0;
+function fighter(x,name){
+return {x,y:320,vx:0,vy:0,hp:100,name,
+face:1,attack:0,cool:0,energy:0,frame:0};
+}
+function restart(){
+naruto=fighter(170,"naruto");
+gojo=fighter(700,"gojo");
+gojo.face=-1;
+particles=[];shots=[];ended=false;
+document.getElementById("message").textContent="FIGHT!";
+health();
+}
+restart();
 
-const naruto={
- x:150,y:300,vx:0,vy:0,hp:100,
- face:1,ground:true,attack:0,cool:0,
- color:"#f97316",hair:"#facc15"
-};
-const gojo={
- x:650,y:300,vx:0,vy:0,hp:100,
- face:-1,ground:true,attack:0,cool:1.2,
- color:"#172554",hair:"#f8fafc"
-};
+document.querySelectorAll("button[data-key]").forEach(b=>{
+let k=b.dataset.key;
+b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>
+b.addEventListener(ev,()=>keys[k]=false));
+});
+window.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+});
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
 
 function health(){
- document.getElementById("nh").style.width=naruto.hp+"%";
- document.getElementById("gh").style.width=gojo.hp+"%";
+document.getElementById("hp1").style.width=naruto.hp+"%";
+document.getElementById("hp2").style.width=gojo.hp+"%";
+}
+function burst(x,y,color,count=12){
+for(let i=0;i<count;i++){
+particles.push({x,y,
+vx:(Math.random()-.5)*8,
+vy:(Math.random()-.5)*8,
+life:30,color});
+}
+}
+function attack(a,b,power){
+if(a.cool>0||ended)return;
+a.cool=35;a.attack=15;
+if(Math.abs(a.x-b.x)<145){
+b.hp=Math.max(0,b.hp-power);
+burst(b.x,b.y-65,a.name==="naruto"?"#00dfff":"#b34aff",18);
+health();
+}
+}
+function special(a,b){
+if(a.cool>0||ended)return;
+a.cool=75;a.attack=30;
+shots.push({x:a.x,y:a.y-75,
+vx:a.name==="naruto"?7:-7,
+color:a.name==="naruto"?"#00dfff":"#b34aff",
+owner:a.name,life:100});
 }
 
-function text(t){msg.textContent=t}
+function background(){
+let g=ctx.createLinearGradient(0,0,0,440);
+g.addColorStop(0,"#080d39");g.addColorStop(1,"#45204e");
+ctx.fillStyle=g;ctx.fillRect(0,0,900,440);
 
-function particle(x,y,color){
- for(let i=0;i<12;i++){
-  particles.push({
-   x,y,
-   vx:(Math.random()-.5)*7,
-   vy:(Math.random()-.5)*7,
-   life:25,color
-  });
- }
+// moon
+ctx.fillStyle="#dbeaff";ctx.shadowBlur=35;ctx.shadowColor="#a7caff";
+ctx.beginPath();ctx.arc(450,95,65,0,Math.PI*2);ctx.fill();
+ctx.shadowBlur=0;
+
+// mountains
+ctx.fillStyle="#171d48";
+ctx.beginPath();ctx.moveTo(0,280);ctx.lineTo(150,120);
+ctx.lineTo(280,270);ctx.lineTo(420,130);
+ctx.lineTo(570,270);ctx.lineTo(730,130);
+ctx.lineTo(900,280);ctx.lineTo(900,390);ctx.lineTo(0,390);
+ctx.fill();
+
+// buildings
+for(let i=0;i<9;i++){
+let x=i*110;
+ctx.fillStyle="#10172d";
+ctx.fillRect(x,260,75,120);
+ctx.fillStyle="#ffcf69";
+for(let j=0;j<3;j++)ctx.fillRect(x+12+j*19,280,9,15);
+ctx.fillStyle="#252d55";
+ctx.beginPath();ctx.moveTo(x-12,260);ctx.lineTo(x+37,220);
+ctx.lineTo(x+88,260);ctx.fill();
+}
+// ground
+ctx.fillStyle="#11152c";ctx.fillRect(0,375,900,65);
+ctx.strokeStyle="#465b9d";ctx.lineWidth=2;
+for(let i=0;i<900;i+=75){
+ctx.beginPath();ctx.moveTo(i,375);ctx.lineTo(i-30,440);ctx.stroke();
+}
 }
 
-function drawCharacter(p,name){
- c.save();
- c.translate(p.x,p.y);
- c.scale(p.face,1);
+function drawNaruto(x,y,face,attack){
+ctx.save();ctx.translate(x,y);
+ctx.scale(face,1);
+ctx.shadowBlur=12;ctx.shadowColor="#ff9d00";
 
- let isN=name==="NARUTO";
- let moving=Math.abs(p.vx)>1;
- let bob=moving?Math.sin(time*12)*3:Math.sin(time*4)*2;
+// legs
+ctx.fillStyle="#182b60";
+ctx.fillRect(-26,-35,20,37);
+ctx.fillRect(7,-35,20,37);
+ctx.fillStyle="#171a28";
+ctx.fillRect(-29,-8,26,10);ctx.fillRect(5,-8,27,10);
 
- // Aura
- c.globalAlpha=.35;
- c.shadowBlur=30;
- c.shadowColor=isN?"orange":"cyan";
- c.fillStyle=isN?"#ff8c00":"#00bfff";
- c.beginPath();
- c.ellipse(0,65,42,90+bob,0,0,Math.PI*2);
- c.fill();
- c.globalAlpha=1;
- c.shadowBlur=0;
+// orange outfit
+ctx.fillStyle="#ff741c";
+ctx.fillRect(-32,-105,65,75);
+ctx.fillStyle="#172e64";
+ctx.fillRect(-32,-105,65,15);
+ctx.fillRect(-9,-95,18,65);
 
- // Legs
- c.fillStyle="#111827";
- c.fillRect(-19,112+bob,15,35);
- c.fillRect(5,112-bob,15,35);
+// arm
+ctx.fillStyle="#ffb47e";
+ctx.fillRect(22,-93,20,42);
+ctx.fillStyle="#ff741c";
+ctx.fillRect(19,-105,28,23);
 
- // Shoes
- c.fillStyle="#050505";
- c.fillRect(-23,143+bob,23,9);
- c.fillRect(3,143-bob,23,9);
+// face
+ctx.fillStyle="#ffbd8b";
+ctx.fillRect(-23,-155,46,48);
+ctx.fillStyle="#f4d400";
+// hair spikes
+for(let i=0;i<7;i++){
+ctx.beginPath();ctx.moveTo(-25+i*8,-145);
+ctx.lineTo(-30+i*8,-180-(i%3)*7);
+ctx.lineTo(-12+i*8,-157);ctx.fill();
+}
+// headband
+ctx.fillStyle="#343c55";ctx.fillRect(-24,-151,48,12);
+ctx.fillStyle="#c5d1df";ctx.fillRect(-7,-150,16,10);
+ctx.fillStyle="#1a2439";ctx.fillRect(-3,-149,7,7);
 
- // Arms
- c.strokeStyle=p.color;
- c.lineWidth=13;
- c.lineCap="round";
- c.beginPath();
- c.moveTo(-20,58+bob);
- c.lineTo(-35,95);
- c.moveTo(20,58+bob);
- c.lineTo(34,90);
- c.stroke();
-
- // Body
- c.fillStyle=p.color;
- c.beginPath();
- c.moveTo(-21,48+bob);
- c.lineTo(21,48+bob);
- c.lineTo(25,117);
- c.lineTo(-25,117);
- c.closePath();
- c.fill();
-
- // Neck
- c.fillStyle="#e9aa83";
- c.fillRect(-8,38+bob,16,17);
-
- // Face
- c.fillStyle="#f2bd91";
- c.beginPath();
- c.ellipse(0,20+bob,25,30,0,0,Math.PI*2);
- c.fill();
-
- // Hair
- c.fillStyle=p.hair;
- c.beginPath();
- c.moveTo(-24,15+bob);
- c.lineTo(-36,-13+bob);
- c.lineTo(-17,-3+bob);
- c.lineTo(-10,-30+bob);
- c.lineTo(2,-7+bob);
- c.lineTo(18,-28+bob);
- c.lineTo(22,-3+bob);
- c.lineTo(36,-12+bob);
- c.lineTo(24,20+bob);
- c.closePath();
- c.fill();
-
- if(isN){
-  // Headband
-  c.fillStyle="#334155";
-  c.fillRect(-24,3+bob,48,8);
-  c.fillStyle="#cbd5e1";
-  c.fillRect(-8,3+bob,16,8);
-
-  // Eyes
-  c.fillStyle="white";
-  c.fillRect(-15,18+bob,10,6);
-  c.fillRect(5,18+bob,10,6);
-  c.fillStyle="#2563eb";
-  c.fillRect(-11,19+bob,4,5);
-  c.fillRect(8,19+bob,4,5);
-
-  // Whiskers
-  c.strokeStyle="#78350f";
-  c.lineWidth=2;
-  for(let i=0;i<3;i++){
-   c.beginPath();
-   c.moveTo(-22,30+i*4+bob);
-   c.lineTo(-12,29+i*4+bob);
-   c.stroke();
-   c.beginPath();
-   c.moveTo(12,29+i*4+bob);
-   c.lineTo(22,30+i*4+bob);
-   c.stroke();
-  }
- }else{
-  // Blindfold
-  c.fillStyle="#111827";
-  c.fillRect(-26,12+bob,52,14);
-  c.fillStyle="#38bdf8";
-  c.fillRect(-15,18+bob,6,2);
-  c.fillRect(9,18+bob,6,2);
- }
-
- // Attack pose
- if(p.attack>0){
-  c.fillStyle=isN?"#facc15":"#38bdf8";
-  c.shadowBlur=18;
-  c.shadowColor=c.fillStyle;
-  c.beginPath();
-  c.arc(40,75,16,0,Math.PI*2);
-  c.fill();
-  c.shadowBlur=0;
- }
- c.restore();
-
- c.fillStyle="white";
- c.font="bold 15px Arial";
- c.textAlign="center";
- c.fillText(name,p.x,p.y+185);
+// eyes and whiskers
+ctx.fillStyle="white";ctx.fillRect(-15,-133,11,6);
+ctx.fillRect(5,-133,11,6);
+ctx.fillStyle="#2466c7";ctx.fillRect(-11,-133,4,5);
+ctx.fillRect(8,-133,4,5);
+ctx.strokeStyle="#8b3a27";ctx.lineWidth=2;
+for(let i=0;i<3;i++){
+ctx.beginPath();ctx.moveTo(-20,-120+i*6);ctx.lineTo(-9,-118+i*6);ctx.stroke();
+ctx.beginPath();ctx.moveTo(10,-118+i*6);ctx.lineTo(20,-120+i*6);ctx.stroke();
+}
+ctx.restore();
 }
 
-function drawBackground(){
- let g=c.createLinearGradient(0,0,0,420);
- g.addColorStop(0,"#0f172a");
- g.addColorStop(1,"#312e81");
- c.fillStyle=g;
- c.fillRect(0,0,800,420);
+function drawGojo(x,y,face,attack){
+ctx.save();ctx.translate(x,y);ctx.scale(face,1);
+ctx.shadowBlur=14;ctx.shadowColor="#9b4cff";
 
- // Moon
- c.fillStyle="#94a3b8";
- c.beginPath();c.arc(400,90,45,0,Math.PI*2);c.fill();
+// legs
+ctx.fillStyle="#101326";
+ctx.fillRect(-26,-40,22,42);ctx.fillRect(8,-40,22,42);
+ctx.fillStyle="#050713";
+ctx.fillRect(-30,-8,29,10);ctx.fillRect(5,-8,30,10);
 
- // Distant buildings
- c.fillStyle="#111827";
- for(let i=0;i<8;i++){
-  c.fillRect(i*115,190+(i%3)*20,75,150);
- }
+// black outfit
+ctx.fillStyle="#11152b";
+ctx.fillRect(-32,-108,65,75);
+ctx.fillStyle="#252c49";
+ctx.fillRect(-15,-105,30,70);
 
- // Ground
- c.fillStyle="#334155";
- c.fillRect(0,340,800,80);
- c.strokeStyle="#64748b";
- c.beginPath();c.moveTo(0,340);c.lineTo(800,340);c.stroke();
+// arms
+ctx.fillStyle="#11152b";
+ctx.fillRect(22,-100,25,48);
+ctx.fillStyle="#ffbdce";
+ctx.fillRect(26,-57,20,13);
+
+// face
+ctx.fillStyle="#f3c4c0";
+ctx.fillRect(-23,-157,46,51);
+
+// white spiky hair
+ctx.fillStyle="#e9f3ff";
+for(let i=0;i<7;i++){
+ctx.beginPath();
+ctx.moveTo(-25+i*8,-148);
+ctx.lineTo(-32+i*8,-185-(i%3)*6);
+ctx.lineTo(-12+i*8,-158);ctx.fill();
+}
+// blindfold
+ctx.fillStyle="#090d20";
+ctx.fillRect(-24,-143,48,15);
+ctx.restore();
 }
 
-function projectile(p,type){
- let isN=type==="rasengan";
- projectiles.push({
-  x:p.x+p.face*35,y:p.y+75,
-  vx:p.face*(isN?8:7),
-  type,life:100
- });
- p.attack=.4;
+function drawFighter(a){
+if(a.name==="naruto")drawNaruto(a.x,a.y,a.face,a.attack);
+else drawGojo(a.x,a.y,a.face,a.attack);
 }
 
-function hit(attacker,defender,damage){
- if(Math.abs(attacker.x-defender.x)<95 &&
-    Math.abs(attacker.y-defender.y)<55){
-  defender.hp=Math.max(0,defender.hp-damage);
-  particle(defender.x,defender.y+70,
-   attacker===naruto?"orange":"cyan");
-  health();
-  return true;
- }
- return false;
+function update(){
+if(ended)return;
+let n=naruto,g=gojo;
+n.vx=0;
+if(keys.left)n.vx=-4;
+if(keys.right)n.vx=4;
+if(keys.jump&&n.y>=320)n.vy=-12;
+if(keys.punch)attack(n,g,5);
+if(keys.kick)attack(n,g,9);
+if(keys.special)special(n,g);
+
+n.x+=n.vx;n.y+=n.vy;
+n.vy+=.55;
+if(n.y>320){n.y=320;n.vy=0;}
+n.x=Math.max(40,Math.min(860,n.x));
+
+// Gojo AI
+g.face=n.x<g.x?-1:1;
+g.vx=0;
+if(Math.abs(n.x-g.x)>100)g.vx=n.x<g.x?-2.1:2.1;
+g.x+=g.vx;
+if(g.cool===0&&Math.abs(n.x-g.x)<140){
+attack(g,n,6);
+if(Math.random()<.4)special(g,n);
 }
+if(g.y>=320)g.y=320;
 
-function attack(type){
- if(over||naruto.cool>0)return;
- naruto.cool=type==="rasengan"?1.2:.55;
- naruto.attack=.35;
-
- if(type==="rasengan"){
-  projectile(naruto,"rasengan");
-  text("🔥 NARUTO RASENGAN!");
- }else{
-  let ok=hit(naruto,gojo,type==="kick"?9:7);
-  text(ok?"💥 Naruto hit Gojo!":"Attack missed!");
- }
+[n,g].forEach(a=>{
+if(a.cool>0)a.cool--;
+if(a.attack>0)a.attack--;
+});
+shots.forEach(s=>{
+s.x+=s.vx;s.life--;
+let target=s.owner==="naruto"?g:n;
+if(Math.abs(s.x-target.x)<38&&s.life>0){
+target.hp=Math.max(0,target.hp-12);
+burst(target.x,target.y-70,s.color,25);
+s.life=0;health();
 }
+});
+shots=shots.filter(s=>s.life>0);
 
-function gojoAI(dt){
- if(over)return;
- gojo.cool-=dt;
- gojo.face=naruto.x<gojo.x?-1:1;
+particles.forEach(p=>{
+p.x+=p.vx;p.y+=p.vy;p.life--;
+});
+particles=particles.filter(p=>p.life>0);
 
- let distance=naruto.x-gojo.x;
-
- if(Math.abs(distance)>90){
-  gojo.vx=Math.sign(distance)*115;
- }else{
-  gojo.vx=0;
-  if(gojo.cool<=0){
-   gojo.cool=1.5;
-   gojo.attack=.4;
-   if(Math.random()<.45){
-    projectile(gojo,"blue");
-    text("🔵 GOJO BLUE ATTACK!");
-   }else{
-    hit(gojo,naruto,9);
-    text("💥 Gojo attacked Naruto!");
-   }
-  }
- }
+if(n.hp<=0||g.hp<=0){
+ended=true;
+document.getElementById("message").textContent=
+n.hp<=0?"GOJO WINS!":"NARUTO WINS!";
 }
-
-function update(dt){
- if(over)return;
- time+=dt;
- naruto.cool=Math.max(0,naruto.cool-dt);
- naruto.attack=Math.max(0,naruto.attack-dt);
- gojo.attack=Math.max(0,gojo.attack-dt);
-
- naruto.vx=0;
- if(keys.left)naruto.vx=-210;
- if(keys.right)naruto.vx=210;
-
- if(naruto.vx!==0)
-  naruto.face=naruto.vx>0?1:-1;
-
- gojoAI(dt);
-
- for(let p of [naruto,gojo]){
-  p.x+=p.vx*dt;
-  p.x=Math.max(35,Math.min(765,p.x));
-
-  p.y+=p.vy*dt;
-  p.vy+=850*dt;
-
-  if(p.y>=300){
-   p.y=300;p.vy=0;p.ground=true;
-  }
- }
-
- for(let b of projectiles){
-  b.x+=b.vx;
-  b.life--;
-
-  if(b.type==="rasengan"){
-   c.save();
-   c.shadowBlur=25;c.shadowColor="#f97316";
-   c.fillStyle="#facc15";
-   c.beginPath();c.arc(b.x,b.y,18,0,Math.PI*2);c.fill();
-   c.restore();
-   if(Math.abs(b.x-gojo.x)<35 && b.life>0){
-    gojo.hp=Math.max(0,gojo.hp-15);
-    b.life=0;health();particle(gojo.x,gojo.y+70,"orange");
-   }
-  }else{
-   c.save();
-   c.shadowBlur=25;c.shadowColor="#38bdf8";
-   c.fillStyle="#38bdf8";
-   c.beginPath();c.arc(b.x,b.y,15,0,Math.PI*2);c.fill();
-   c.restore();
-   if(Math.abs(b.x-naruto.x)<35 && b.life>0){
-    naruto.hp=Math.max(0,naruto.hp-12);
-    b.life=0;health();particle(naruto.x,naruto.y+70,"cyan");
-   }
-  }
- }
- projectiles=projectiles.filter(b=>b.life>0&&b.x>-20&&b.x<820);
-
- for(let p of particles){
-  p.x+=p.vx;p.y+=p.vy;p.life--;
-  c.globalAlpha=Math.max(0,p.life/25);
-  c.fillStyle=p.color;
-  c.fillRect(p.x,p.y,5,5);
- }
- c.globalAlpha=1;
- particles=particles.filter(p=>p.life>0);
-
- if(naruto.hp<=0||gojo.hp<=0){
-  over=true;
-  if(gojo.hp<=0)text("🔥 NARUTO WINS! YOU ARE THE HERO!");
-  else text("🔵 GOJO WINS! TRY AGAIN!");
- }
 }
 
 function render(){
- drawBackground();
- drawCharacter(naruto,"NARUTO");
- drawCharacter(gojo,"GOJO");
+background();
+drawFighter(naruto);drawFighter(gojo);
 
- for(let p of particles){
-  c.fillStyle=p.color;
-  c.fillRect(p.x,p.y,5,5);
- }
-}
-
-function loop(now){
- let dt=Math.min((now-last)/1000||0,.04);
- last=now;
- update(dt);
- render();
- requestAnimationFrame(loop);
-}
-
-function jump(){
- if(!over&&naruto.ground){
-  naruto.vy=-440;
-  naruto.ground=false;
- }
-}
-
-function bindHold(id,key){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
-  b.addEventListener(ev,()=>keys[key]=false);
- });
-}
-
-bindHold("left","left");
-bindHold("right","right");
-
-document.getElementById("jump").onclick=jump;
-document.getElementById("punch").onclick=()=>attack("punch");
-document.getElementById("kick").onclick=()=>attack("kick");
-document.getElementById("rasengan").onclick=()=>attack("rasengan");
-
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
- if(e.key==="ArrowUp"||e.key==="w")jump();
- if(e.key===" ")attack("punch");
-});
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
- if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+// energy shots
+shots.forEach(s=>{
+ctx.save();ctx.shadowBlur=30;ctx.shadowColor=s.color;
+ctx.fillStyle=s.color;ctx.beginPath();
+ctx.arc(s.x,s.y,20,0,Math.PI*2);ctx.fill();
+ctx.restore();
 });
 
-document.getElementById("restart").onclick=()=>{
- naruto.x=150;naruto.y=300;naruto.hp=100;
- naruto.vy=0;naruto.cool=0;naruto.attack=0;
- gojo.x=650;gojo.y=300;gojo.hp=100;
- gojo.vy=0;gojo.cool=1;gojo.attack=0;
- projectiles=[];particles=[];
- over=false;health();
- text("Fight again! Defeat Gojo!");
-};
+// particles
+particles.forEach(p=>{
+ctx.globalAlpha=p.life/30;
+ctx.fillStyle=p.color;
+ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();
+});
+ctx.globalAlpha=1;
 
-health();
-requestAnimationFrame(loop);
+// energy effects around characters
+if(keys.special){
+ctx.strokeStyle="#00dfff";ctx.lineWidth=5;
+ctx.beginPath();ctx.arc(naruto.x,naruto.y-75,35+Math.random()*10,0,7);ctx.stroke();
+}
+ctx.fillStyle="white";ctx.font="bold 20px Arial";
+ctx.fillText("NARUTO",40,30);ctx.fillText("GOJO",790,30);
+}
+function loop(){
+update();render();requestAnimationFrame(loop);
+}
+loop();
 </script>
 </body>
 </html>
